@@ -1,6 +1,6 @@
 # Agent Development
 
-Requires Python 3.15 and uv 0.13.7.
+Requires Python 3.15 and uv 0.14.0.
 
 ## Running Locally
 
