@@ -38,8 +38,6 @@ For AWS deployment, the keys are stored in SSM Parameter Store instead (see [DEP
 
 The Tavily key authenticates with `https://mcp.tavily.com/mcp/`.
 
-Each search allows two retries for Tavily 429s, after 30 and 60 seconds plus up to five seconds of jitter. Another 429 stops Tavily calls for that search.
-
 ## Input Format
 
 Send JSON with a company name and optional filters:
