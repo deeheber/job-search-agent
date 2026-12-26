@@ -1,12 +1,12 @@
 import asyncio
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import AsyncMock, Mock, call, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from mcp.types import Tool
 from strands import Agent
-from strands.hooks import AfterToolCallEvent, BeforeToolCallEvent
+from strands.hooks import AfterToolCallEvent
 from strands.tools.executors import SequentialToolExecutor
 from strands.tools.mcp.mcp_agent_tool import MCPAgentTool
 
@@ -39,59 +39,38 @@ def retry_agent(tavily_client: Mock) -> Iterator[Agent]:
     agent.cleanup()
 
 
-def test_delayed_retries_recover_through_real_tool_executor(
+def test_retry_waits_then_recovers_through_real_tool_executor(
     retry_agent: Agent, tavily_client: Mock
 ) -> None:
-    """A successful MCP envelope can contain a 429; wait before each retry."""
+    """A successful MCP envelope can contain a 429."""
     order: list[str | float] = []
     success = {"toolUseId": "search", "status": "success", "content": [{"text": "jobs"}]}
 
     async def request(**_: Any) -> dict[str, Any]:
         order.append("request")
-        return rate_limited() if order.count("request") < 3 else success
+        return rate_limited() if order.count("request") == 1 else success
 
     async def wait(delay: float) -> None:
         order.append(delay)
 
     tavily_client.call_tool_async = AsyncMock(side_effect=request)
-    with (
-        patch("tavily_retry.asyncio.sleep", side_effect=wait),
-        patch("tavily_retry.random.uniform", return_value=5) as jitter,
-    ):
+    with patch("tavily_retry.asyncio.sleep", side_effect=wait):
         result = retry_agent.tool.tavily_search(query="Stripe jobs")
     assert isinstance(retry_agent.tool_executor, SequentialToolExecutor)
     assert result == success
-    assert order == ["request", 35, "request", 65, "request"]
-    assert jitter.call_args_list == [call(0, 5), call(0, 5)]
-    assert all(
-        call.kwargs["arguments"] == {"query": "Stripe jobs"}
-        for call in tavily_client.call_tool_async.call_args_list
-    )
+    assert order == ["request", 60, "request"]
 
 
-def test_exhaustion_blocks_new_tavily_calls_but_not_notifications(
-    retry_agent: Agent, tavily_client: Mock
-) -> None:
+def test_only_one_retry_per_search(retry_agent: Agent, tavily_client: Mock) -> None:
+    """Later 429s reach the model as errors, so it can't mistake them for empty results."""
     success = {"toolUseId": "search", "status": "success", "content": [{"text": "jobs"}]}
-    tavily_client.call_tool_async = AsyncMock(
-        side_effect=[rate_limited(), success, rate_limited(), rate_limited()]
-    )
+    tavily_client.call_tool_async = AsyncMock(side_effect=[rate_limited(), success, rate_limited()])
     with patch("tavily_retry.asyncio.sleep", new_callable=AsyncMock) as sleep:
         assert retry_agent.tool.tavily_search(query="Stripe jobs") == success
         result = retry_agent.tool.tavily_extract(urls=["https://stripe.com/careers"])
-        blocked = retry_agent.tool.tavily_search(query="Stripe Software Engineer")
-    assert tavily_client.call_tool_async.await_count == 4
-    assert sleep.await_count == 2
-    assert result["status"] == blocked["status"] == "error"
-    assert "search as incomplete" in blocked["content"][0]["text"]
-    event = BeforeToolCallEvent(
-        agent=retry_agent,
-        selected_tool=None,
-        invocation_state={},
-        tool_use={"toolUseId": "notify", "name": "send_job_alert", "input": {}},
-    )
-    asyncio.run(retry_agent.hooks.invoke_callbacks_async(event))
-    assert not event.cancel_tool
+    assert result["status"] == "error"
+    assert tavily_client.call_tool_async.await_count == 3
+    sleep.assert_awaited_once()
 
 
 def test_authentication_errors_are_not_retried(retry_agent: Agent, tavily_client: Mock) -> None:
@@ -125,7 +104,7 @@ def test_background_timeout_cancels_retry_wait_and_cleans_up() -> None:
         patch("src.agentcore_app.app.complete_async_task") as complete,
     ):
         asyncio.run(_tracked_job_search(123, "Stripe", "", ""))
-    assert retry.retries == 1
+    assert retry.retried
     assert not event.retry
     agent.cleanup.assert_called_once()
     alert.assert_called_once_with("Stripe")
