@@ -7,8 +7,8 @@ How to set up a development environment and get changes merged.
 ### Prerequisites
 
 - **Python 3.15** (see `agent/.python-version`)
-- **[uv](https://docs.astral.sh/uv/) 0.13.7** for Python package management
-- **Node.js 24** (see `.nvmrc`)
+- **[uv](https://docs.astral.sh/uv/) 0.14.0** for Python package management
+- **Node.js 26** (see `cdk/.nvmrc`)
 - **Docker** (for deployment)
 - **AWS CLI** configured with appropriate permissions
 - **Tavily API key** (sign up at [tavily.com](https://tavily.com) - free tier available)

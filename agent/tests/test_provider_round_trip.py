@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import Mock, patch
 
-import httpx
+import httpx2
 import pytest
 from anthropic import AsyncAnthropic
 
@@ -58,8 +58,8 @@ def test_search_with_anthropic() -> None:
         {"type": "message_stop"},
     ]
     body = "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events)
-    transport = httpx.MockTransport(
-        lambda _: httpx.Response(
+    transport = httpx2.MockTransport(
+        lambda _: httpx2.Response(
             200,
             headers={"content-type": "text/event-stream"},
             text=body,
@@ -69,7 +69,7 @@ def test_search_with_anthropic() -> None:
     async def search() -> dict[str, Any]:
         async with AsyncAnthropic(
             api_key="test-anthropic-key",
-            http_client=httpx.AsyncClient(transport=transport),
+            http_client=httpx2.AsyncClient(transport=transport),
         ) as client:
             with patch("anthropic.AsyncAnthropic", return_value=client):
                 return await run_job_search("Example", "Engineer", "Remote")
