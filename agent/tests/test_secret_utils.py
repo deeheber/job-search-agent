@@ -24,9 +24,10 @@ def clear_cache() -> Iterator[None]:
 
 
 def test_aws_environment_uses_ssm_directly() -> None:
-    """In AWS, should fetch from SSM without checking env var."""
+    """In AWS, should fetch from SSM even when the env var is set."""
+    env = {"AWS_EXECUTION_ENV": "test", "TAVILY_API_KEY": "env-key"}
     with (
-        patch("src.secret_utils.is_aws_environment", return_value=True),
+        patch.dict(os.environ, env, clear=True),
         patch("src.secret_utils._get_from_ssm", return_value="ssm-key") as mock_ssm,
     ):
         result = get_tavily_api_key()

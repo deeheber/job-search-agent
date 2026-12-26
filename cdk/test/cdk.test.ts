@@ -210,6 +210,12 @@ describe('JobSearchAgentStack', () => {
       const templateWithEmail = Template.fromStack(stackWithEmail)
 
       templateWithEmail.resourceCountIs('AWS::SNS::Subscription', 2)
+      for (const email of ['a@example.com', 'b@example.com']) {
+        templateWithEmail.hasResourceProperties('AWS::SNS::Subscription', {
+          Protocol: 'email',
+          Endpoint: email,
+        })
+      }
     })
   })
 

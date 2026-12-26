@@ -30,8 +30,6 @@ The agent uses Tavily's hosted MCP server for search and extraction, plus one cu
 
 When you send a company name, the agent searches for career pages, fetches the content, and extracts job information. Pages are fetched server-side by Tavily, so the runtime never makes arbitrary outbound requests.
 
-`ContextInjector` supplies a fresh UTC timestamp before each model call for the response's **Last Updated** field.
-
 ## Configuration
 
 `.env.example` documents every variable. The Anthropic API key powers the model (or set `MODEL_PROVIDER=bedrock` to use Amazon Bedrock via IAM instead). The Tavily API key is required for web search.

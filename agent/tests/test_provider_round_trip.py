@@ -85,18 +85,25 @@ def test_search_with_anthropic() -> None:
     }
 
 
-def test_search_with_bedrock_refreshes_timestamp_after_tool_call() -> None:
-    """The model gets current UTC context on both the initial and tool-result turns."""
+def test_search_with_bedrock_keeps_history_append_only() -> None:
+    """The API rejects replayed thinking blocks when any message before them has changed."""
 
-    timestamps = [datetime(2026, 11, 8, 12, minute, tzinfo=UTC) for minute in (0, 1)]
-    client = Mock()
-    client.converse_stream.side_effect = [
+    started = datetime(2026, 11, 8, 12, tzinfo=UTC)
+    requests: list[list[dict[str, Any]]] = []
+    responses: list[dict[str, Any]] = [
         {
             "stream": [
                 {"messageStart": {"role": "assistant"}},
                 {
-                    "contentBlockStart": {
+                    "contentBlockDelta": {
                         "contentBlockIndex": 0,
+                        "delta": {"reasoningContent": {"signature": "test-signature"}},
+                    }
+                },
+                {"contentBlockStop": {"contentBlockIndex": 0}},
+                {
+                    "contentBlockStart": {
+                        "contentBlockIndex": 1,
                         "start": {
                             "toolUse": {"toolUseId": "search", "name": "tavily_search"},
                         },
@@ -104,11 +111,11 @@ def test_search_with_bedrock_refreshes_timestamp_after_tool_call() -> None:
                 },
                 {
                     "contentBlockDelta": {
-                        "contentBlockIndex": 0,
+                        "contentBlockIndex": 1,
                         "delta": {"toolUse": {"input": '{"query":"Example jobs"}'}},
                     }
                 },
-                {"contentBlockStop": {"contentBlockIndex": 0}},
+                {"contentBlockStop": {"contentBlockIndex": 1}},
                 {"messageStop": {"stopReason": "tool_use"}},
             ]
         },
@@ -121,23 +128,35 @@ def test_search_with_bedrock_refreshes_timestamp_after_tool_call() -> None:
             ]
         },
     ]
+
+    def converse_stream(**request: Any) -> dict[str, Any]:
+        requests.append(
+            [
+                {**message, "content": [b for b in message["content"] if "cachePoint" not in b]}
+                for message in request["messages"]
+            ]
+        )
+        return responses[len(requests) - 1]
+
+    client = Mock()
+    client.converse_stream.side_effect = converse_stream
     with (
         patch.dict("os.environ", {"MODEL_PROVIDER": "bedrock"}),
         patch("boto3.session.Session.client", return_value=client),
         patch("src.agentcore_app.datetime") as clock,
     ):
-        clock.now.side_effect = timestamps
+        clock.now.return_value = started
         result = asyncio.run(run_job_search("Example", "", ""))
 
     assert result["status"] == "success"
     assert result["response"].strip() == "No jobs found"
-    messages = client.converse_stream.call_args.kwargs["messages"]
+    first, second = requests
+    assert f"<current_time>{started.isoformat()}</current_time>" in json.dumps(first)
+    assert second[: len(first)] == first
+    reasoning = second[1]["content"][0]["reasoningContent"]["reasoningText"]
+    assert reasoning["signature"] == "test-signature"
     tool_result = next(
-        block["toolResult"] for block in messages[-1]["content"] if "toolResult" in block
+        block["toolResult"] for block in second[-1]["content"] if "toolResult" in block
     )
     assert tool_result["toolUseId"] == "search"
     assert tool_result["content"][0]["text"] == "No jobs found"
-    for call, timestamp in zip(client.converse_stream.call_args_list, timestamps, strict=True):
-        assert f"<current_time>{timestamp.isoformat()}</current_time>" in json.dumps(
-            call.kwargs["messages"]
-        )

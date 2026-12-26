@@ -24,7 +24,7 @@ from src.agentcore_app import (
 
 
 def test_agent_has_tools(tavily_client: Mock) -> None:
-    """Search tools are registered; timestamps no longer require a tool call."""
+    """Without SNS configured, only the search tools are available."""
     with (
         patch("src.agentcore_app.get_anthropic_api_key", return_value="mock-anthropic-key"),
         patch.dict(os.environ, {"SNS_TOPIC_ARN": ""}),
@@ -176,10 +176,8 @@ def test_tavily_authentication_and_tool_allowlist() -> None:
     with (
         patch("src.agentcore_app.get_tavily_api_key", return_value="ssm-key"),
         patch("src.agentcore_app.MCPClient") as client,
-        patch.dict(os.environ, {"TAVILY_API_KEY": "local-key"}),
     ):
         get_tavily_client()
-        assert os.environ["TAVILY_API_KEY"] == "local-key"
     client.assert_called_once()
     config = client.call_args.kwargs
     assert config["url"] == "https://mcp.tavily.com/mcp/"

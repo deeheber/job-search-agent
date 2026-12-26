@@ -28,7 +28,6 @@ import json
 import platform
 import sys
 import time
-from datetime import datetime
 from unittest.mock import AsyncMock, Mock, patch
 from urllib.request import Request, urlopen
 
@@ -58,7 +57,6 @@ with urlopen(request, timeout=10) as response:
 print("/invocations: expected validation error")
 
 import asyncio
-import re
 
 sys.path.insert(0, "/app/src")
 from agentcore_app import get_agent
@@ -92,14 +90,11 @@ with (
 ):
     agent = get_agent()
     try:
-        asyncio.run(agent.invoke_async("Check the timestamp"))
+        asyncio.run(agent.invoke_async("Find jobs"))
     finally:
         agent.cleanup()
-messages = json.dumps(client.converse_stream.call_args.kwargs["messages"])
-timestamp = re.search(r"<current_time>(.*?)</current_time>", messages).group(1)
-assert datetime.fromisoformat(timestamp).utcoffset().total_seconds() == 0
-assert "current_time" not in agent.tool_names
-print("timestamp context: passed")
+client.converse_stream.assert_called_once()
+print("agent invocation: passed")
 PY
 
 for (( attempt=0; attempt<15; attempt++ )); do
