@@ -82,8 +82,8 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
               "Action": "ssm:GetParameter",
               "Effect": "Allow",
               "Resource": [
-                "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/tavily-api-key",
                 "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/anthropic-api-key",
+                "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/tavily-api-key",
               ],
               "Sid": "SSMParameterAccess",
             },
@@ -116,39 +116,17 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
             },
             {
               "Action": [
-                "logs:DescribeLogStreams",
                 "logs:CreateLogGroup",
+                "logs:DescribeLogStreams",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*",
               "Sid": "LogGroupAccess",
             },
             {
               "Action": "logs:DescribeLogGroups",
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:*",
               "Sid": "DescribeLogGroups",
             },
             {
@@ -157,26 +135,15 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
                 "logs:PutLogEvents",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
               "Sid": "LogStreamAccess",
             },
             {
               "Action": [
-                "xray:PutTraceSegments",
-                "xray:PutTelemetryRecords",
                 "xray:GetSamplingRules",
                 "xray:GetSamplingTargets",
+                "xray:PutTelemetryRecords",
+                "xray:PutTraceSegments",
               ],
               "Effect": "Allow",
               "Resource": "*",
@@ -201,52 +168,19 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
               ],
               "Effect": "Allow",
               "Resource": [
-                {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default",
-                    ],
-                  ],
-                },
-                {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default/workload-identity/*",
-                    ],
-                  ],
-                },
+                "arn:aws:bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default",
+                "arn:aws:bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default/workload-identity/*",
               ],
               "Sid": "GetAgentAccessToken",
             },
             {
               "Action": [
                 "ecr:BatchCheckLayerAvailability",
-                "ecr:GetDownloadUrlForLayer",
                 "ecr:BatchGetImage",
+                "ecr:GetDownloadUrlForLayer",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecr:us-west-2:123456789012:repository/cdk-hnb659fds-container-assets-123456789012-us-west-2",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:ecr:us-west-2:123456789012:repository/cdk-hnb659fds-container-assets-123456789012-us-west-2",
             },
             {
               "Action": "ecr:GetAuthorizationToken",
@@ -427,8 +361,8 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
               "Action": "ssm:GetParameter",
               "Effect": "Allow",
               "Resource": [
-                "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/tavily-api-key",
                 "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/anthropic-api-key",
+                "arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/tavily-api-key",
               ],
               "Sid": "SSMParameterAccess",
             },
@@ -461,39 +395,17 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
             },
             {
               "Action": [
-                "logs:DescribeLogStreams",
                 "logs:CreateLogGroup",
+                "logs:DescribeLogStreams",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*",
               "Sid": "LogGroupAccess",
             },
             {
               "Action": "logs:DescribeLogGroups",
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:*",
               "Sid": "DescribeLogGroups",
             },
             {
@@ -502,26 +414,15 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
                 "logs:PutLogEvents",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:logs:us-west-2:123456789012:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
               "Sid": "LogStreamAccess",
             },
             {
               "Action": [
-                "xray:PutTraceSegments",
-                "xray:PutTelemetryRecords",
                 "xray:GetSamplingRules",
                 "xray:GetSamplingTargets",
+                "xray:PutTelemetryRecords",
+                "xray:PutTraceSegments",
               ],
               "Effect": "Allow",
               "Resource": "*",
@@ -546,52 +447,19 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
               ],
               "Effect": "Allow",
               "Resource": [
-                {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default",
-                    ],
-                  ],
-                },
-                {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default/workload-identity/*",
-                    ],
-                  ],
-                },
+                "arn:aws:bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default",
+                "arn:aws:bedrock-agentcore:us-west-2:123456789012:workload-identity-directory/default/workload-identity/*",
               ],
               "Sid": "GetAgentAccessToken",
             },
             {
               "Action": [
                 "ecr:BatchCheckLayerAvailability",
-                "ecr:GetDownloadUrlForLayer",
                 "ecr:BatchGetImage",
+                "ecr:GetDownloadUrlForLayer",
               ],
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecr:us-west-2:123456789012:repository/cdk-hnb659fds-container-assets-123456789012-us-west-2",
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:ecr:us-west-2:123456789012:repository/cdk-hnb659fds-container-assets-123456789012-us-west-2",
             },
             {
               "Action": "ecr:GetAuthorizationToken",
@@ -774,18 +642,7 @@ exports[`JobSearchAgentStack > CloudFormation Template Snapshot > matches the ex
               "Condition": {
                 "StringEquals": {
                   "aws:SourceAccount": "123456789012",
-                  "aws:SourceArn": {
-                    "Fn::Join": [
-                      "",
-                      [
-                        "arn:",
-                        {
-                          "Ref": "AWS::Partition",
-                        },
-                        ":scheduler:us-west-2:123456789012:schedule-group/default",
-                      ],
-                    ],
-                  },
+                  "aws:SourceArn": "arn:aws:scheduler:us-west-2:123456789012:schedule-group/default",
                 },
               },
               "Effect": "Allow",

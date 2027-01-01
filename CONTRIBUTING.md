@@ -64,7 +64,7 @@ uv run --env-file .env python src/agentcore_app.py
 cd cdk
 npm run build
 npm test          # Vitest, including snapshots
-npm run fix       # Auto-fix ESLint and Prettier
+npm run fix       # Auto-fix with Oxlint and Prettier
 npm run check     # CI validation, makes no changes
 ```
 
@@ -90,7 +90,7 @@ Project conventions live in `AGENTS.md`.
 ### TypeScript Code Style
 
 - **Formatter**: Prettier
-- **Linter**: ESLint
+- **Linter**: Oxlint with type-aware rules
 - **Testing**: Vitest with snapshot testing
 
 ## Project Structure
