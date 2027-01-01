@@ -45,7 +45,7 @@ export class JobSearchAgentStack extends Stack {
       assumedBy: new ServicePrincipal('bedrock-agentcore.amazonaws.com'),
     })
 
-    agentRole.addToPolicy(
+    agentRole.addToPrincipalPolicy(
       new PolicyStatement({
         sid: 'BedrockModels',
         actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
@@ -57,7 +57,7 @@ export class JobSearchAgentStack extends Stack {
       })
     )
 
-    agentRole.addToPolicy(
+    agentRole.addToPrincipalPolicy(
       new PolicyStatement({
         sid: 'SSMParameterAccess',
         actions: ['ssm:GetParameter'],
@@ -68,7 +68,7 @@ export class JobSearchAgentStack extends Stack {
       })
     )
 
-    agentRole.addToPolicy(
+    agentRole.addToPrincipalPolicy(
       new PolicyStatement({
         sid: 'KMSDecrypt',
         actions: ['kms:Decrypt'],
@@ -85,7 +85,7 @@ export class JobSearchAgentStack extends Stack {
       })
     )
 
-    agentRole.addToPolicy(
+    agentRole.addToPrincipalPolicy(
       new PolicyStatement({
         sid: 'UnifiedTraceLogGroupPolicy',
         actions: ['logs:PutResourcePolicy'],
