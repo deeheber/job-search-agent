@@ -26,18 +26,18 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "aws-cdk": "^2.1152.0",
+    "aws-cdk": "^2.1153.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "prettier": "^3.10.3",
-    "tsx": "^4.23.16",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0",
+    "tsx": "^4.23.18",
+    "typescript": "~7.1.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.279.0",
+    "aws-cdk-lib": "2.280.0",
     "constructs": "^10.8.1"
   }
 }
