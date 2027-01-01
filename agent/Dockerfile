@@ -1,6 +1,8 @@
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+
 FROM public.ecr.aws/docker/library/python:3.15.3-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 ENV UV_PYTHON_DOWNLOADS=never
