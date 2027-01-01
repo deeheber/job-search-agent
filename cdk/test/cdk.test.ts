@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { App } from 'aws-cdk-lib'
 import { Template, Match } from 'aws-cdk-lib/assertions'
+import { context } from '../cdk.json'
 import { JobSearchAgentStack } from '../lib/job-search-agent-stack'
 
+const makeApp = () => new App({ context })
+
 const makeScheduleTemplate = () => {
-  const app = new App()
+  const app = makeApp()
   const stack = new JobSearchAgentStack(app, 'TestScheduleStack', {
     env: { account: '123456789012', region: 'us-west-2' },
     schedules: [
@@ -25,7 +28,7 @@ describe('JobSearchAgentStack', () => {
   let template: Template
 
   beforeEach(() => {
-    app = new App()
+    app = makeApp()
     stack = new JobSearchAgentStack(app, 'TestJobSearchAgentStack', {
       env: {
         account: '123456789012',
@@ -68,12 +71,8 @@ describe('JobSearchAgentStack', () => {
               Action: 'ssm:GetParameter',
               Effect: 'Allow',
               Resource: [
-                Match.stringLikeRegexp(
-                  'arn:aws:ssm:.+:.+:parameter/job-search-agent/tavily-api-key'
-                ),
-                Match.stringLikeRegexp(
-                  'arn:aws:ssm:.+:.+:parameter/job-search-agent/anthropic-api-key'
-                ),
+                'arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/anthropic-api-key',
+                'arn:aws:ssm:us-west-2:123456789012:parameter/job-search-agent/tavily-api-key',
               ],
             }),
             Match.objectLike({
@@ -109,7 +108,7 @@ describe('JobSearchAgentStack', () => {
     })
 
     it('scopes trace permissions to the normalized runtime name for a hyphenated stack', () => {
-      const traceApp = new App()
+      const traceApp = makeApp()
       const traceStack = new JobSearchAgentStack(traceApp, 'Test-Trace-Stack', {
         env: { account: '123456789012', region: 'us-west-2' },
       })
@@ -177,7 +176,7 @@ describe('JobSearchAgentStack', () => {
     })
 
     it('passes model provider and model ID overrides to the runtime', () => {
-      const providerApp = new App()
+      const providerApp = makeApp()
       const providerStack = new JobSearchAgentStack(providerApp, 'TestProviderStack', {
         modelProvider: 'bedrock',
         bedrockModelID: 'custom-bedrock-model',
@@ -202,7 +201,7 @@ describe('JobSearchAgentStack', () => {
     })
 
     it('creates email subscription for each notificationEmails entry', () => {
-      const appWithEmail = new App()
+      const appWithEmail = makeApp()
       const stackWithEmail = new JobSearchAgentStack(appWithEmail, 'TestStackWithEmail', {
         notificationEmails: ['a@example.com', 'b@example.com'],
         env: { account: '123456789012', region: 'us-west-2' },
